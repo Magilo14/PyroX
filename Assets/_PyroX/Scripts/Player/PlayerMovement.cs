@@ -3,10 +3,14 @@ using UnityEngine.InputSystem;
 
 public class PlayerMovement : MonoBehaviour
 {
-    [SerializeField] private float moveSpeed = 5f;
+    [SerializeField] private float walkSpeed = 5f;
+    [SerializeField] private float runSpeed = 8f;
+
     private CharacterController characterController;
 
     [SerializeField] private float gravity = -20f;
+    [SerializeField] private float jumpHeight = 1.2f;
+
     private float verticalVelocity;
 
     private void Awake()
@@ -30,21 +34,38 @@ public class PlayerMovement : MonoBehaviour
             transform.right * input.x +
             transform.forward * input.y;
 
-        characterController.Move(
-            moveDirection.normalized * moveSpeed * Time.deltaTime
-        );
+        bool isRunning = Keyboard.current != null &&
+                         Keyboard.current.leftShiftKey.isPressed;
 
+        float currentSpeed = isRunning ? runSpeed : walkSpeed;
+
+        // Se estiver no chão, mantém uma pequena força para baixo
         if (characterController.isGrounded && verticalVelocity < 0f)
         {
             verticalVelocity = -2f;
         }
-        else
+
+        // Salto
+        if (characterController.isGrounded &&
+            Keyboard.current != null &&
+            Keyboard.current.spaceKey.wasPressedThisFrame)
         {
-            verticalVelocity += gravity * Time.deltaTime;
+            verticalVelocity = Mathf.Sqrt(
+                jumpHeight * -2f * gravity
+            );
         }
 
+        // Gravidade
+        verticalVelocity += gravity * Time.deltaTime;
+
+        // Junta movimento horizontal + vertical
+        Vector3 finalMovement =
+            moveDirection.normalized * currentSpeed +
+            Vector3.up * verticalVelocity;
+
+        // Apenas UM Move por frame
         characterController.Move(
-            Vector3.up * verticalVelocity * Time.deltaTime
+            finalMovement * Time.deltaTime
         );
     }
 }
