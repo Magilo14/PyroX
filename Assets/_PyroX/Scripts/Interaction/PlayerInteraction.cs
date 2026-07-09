@@ -38,16 +38,6 @@ public class PlayerInteraction : MonoBehaviour
         {
             Drop();
         }
-
-        Color rayColor = currentTarget != null
-            ? Color.green
-            : Color.red;
-
-        Debug.DrawRay(
-            playerCamera.transform.position,
-            playerCamera.transform.forward * interactionDistance,
-            rayColor
-        );
     }
 
     private void DetectInteractable()
@@ -91,7 +81,7 @@ public class PlayerInteraction : MonoBehaviour
         itemToDrop.Rigidbody.isKinematic = false;
         itemToDrop.Rigidbody.useGravity = true;
     }
-
+  
     private void Swap(InteractableItem newItem)
     {
         Vector3 newItemPosition = newItem.transform.position;
