@@ -6,6 +6,9 @@ public class PlayerInteraction : MonoBehaviour
     [SerializeField] private Camera playerCamera;
     [SerializeField] private float interactionDistance = 3f;
     [SerializeField] private Transform holdPoint;
+    [SerializeField] private float holdForce = 25f;
+    [SerializeField] private float holdDamping = 8f;
+    [SerializeField] private float rotationForce = 15f;
 
     private InteractableItem currentTarget;
     private InteractableItem heldItem;
@@ -40,6 +43,56 @@ public class PlayerInteraction : MonoBehaviour
         }
     }
 
+    private void FixedUpdate()
+    {
+        if (heldItem == null)
+            return;
+
+        Rigidbody rb = heldItem.Rigidbody;
+
+        // Seguir o HoldPoint
+        Vector3 direction = holdPoint.position - rb.position;
+
+        Vector3 targetVelocity = direction * holdForce;
+
+        rb.linearVelocity = Vector3.Lerp(
+            rb.linearVelocity,
+            targetVelocity,
+            holdDamping * Time.fixedDeltaTime
+        );
+
+        // Tentar ficar sempre direito
+        Quaternion targetRotation = Quaternion.identity;
+
+        Quaternion rotationDifference =
+            targetRotation * Quaternion.Inverse(rb.rotation);
+
+        rotationDifference.ToAngleAxis(
+            out float angle,
+            out Vector3 axis
+        );
+
+        if (angle > 180f)
+        {
+            angle -= 360f;
+        }
+
+        if (Mathf.Abs(angle) > 0.01f)
+        {
+            Vector3 targetAngularVelocity =
+                axis.normalized *
+                angle *
+                Mathf.Deg2Rad *
+                rotationForce;
+
+            rb.angularVelocity = Vector3.Lerp(
+                rb.angularVelocity,
+                targetAngularVelocity,
+                holdDamping * Time.fixedDeltaTime
+            );
+        }
+    }
+
     private void DetectInteractable()
     {
         Ray ray = new Ray(
@@ -61,13 +114,15 @@ public class PlayerInteraction : MonoBehaviour
     {
         heldItem = item;
 
-        heldItem.Rigidbody.isKinematic = true;
-        heldItem.Rigidbody.useGravity = false;
-        heldItem.Collider.enabled = false;
+        heldItem.transform.SetParent(null);
 
-        heldItem.transform.SetParent(holdPoint);
-        heldItem.transform.localPosition = Vector3.zero;
-        heldItem.transform.localRotation = Quaternion.identity;
+        heldItem.Rigidbody.isKinematic = false;
+        heldItem.Rigidbody.useGravity = false;
+
+        heldItem.Collider.enabled = true;
+
+        heldItem.Rigidbody.linearDamping = 8f;
+        heldItem.Rigidbody.angularDamping = 8f;
     }
 
     private void Drop()
@@ -80,6 +135,9 @@ public class PlayerInteraction : MonoBehaviour
         itemToDrop.Collider.enabled = true;
         itemToDrop.Rigidbody.isKinematic = false;
         itemToDrop.Rigidbody.useGravity = true;
+
+        itemToDrop.Rigidbody.linearDamping = 0f;
+        itemToDrop.Rigidbody.angularDamping = 0.05f;
     }
   
     private void Swap(InteractableItem newItem)
