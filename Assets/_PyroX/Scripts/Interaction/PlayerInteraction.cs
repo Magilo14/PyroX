@@ -9,6 +9,8 @@ public class PlayerInteraction : MonoBehaviour
     [SerializeField] private float holdForce = 25f;
     [SerializeField] private float holdDamping = 8f;
     [SerializeField] private float rotationForce = 15f;
+    [SerializeField] private float throwForce = 10f;
+    [SerializeField] private CharacterController characterController;
 
     private InteractableItem currentTarget;
     private InteractableItem heldItem;
@@ -17,29 +19,34 @@ public class PlayerInteraction : MonoBehaviour
     {
         DetectInteractable();
 
-        bool interactPressed =
-            (Keyboard.current != null && Keyboard.current.eKey.wasPressedThisFrame) ||
-            (Mouse.current != null && Mouse.current.leftButton.wasPressedThisFrame);
+        bool ePressed =
+            Keyboard.current != null &&
+            Keyboard.current.eKey.wasPressedThisFrame;
 
-        if (interactPressed && currentTarget != null)
+        bool leftClickPressed =
+            Mouse.current != null &&
+            Mouse.current.leftButton.wasPressedThisFrame;
+
+        if (heldItem == null)
         {
-            if (heldItem == null)
+            // Mãos vazias: E ou clique esquerdo pega no objeto
+            if ((ePressed || leftClickPressed) && currentTarget != null)
             {
                 PickUp(currentTarget);
             }
-            else
-            {
-                Swap(currentTarget);
-            }
         }
-
-        bool dropPressed =
-            Keyboard.current != null &&
-            Keyboard.current.qKey.wasPressedThisFrame;
-
-        if (dropPressed && heldItem != null)
+        else
         {
-            Drop();
+            // Com objeto na mão: E larga
+            if (ePressed)
+            {
+                Drop();
+            }
+            // Com objeto na mão: clique esquerdo atira
+            else if (leftClickPressed)
+            {
+                Throw();
+            }
         }
     }
 
@@ -118,8 +125,9 @@ public class PlayerInteraction : MonoBehaviour
 
         heldItem.Rigidbody.isKinematic = false;
         heldItem.Rigidbody.useGravity = false;
-
         heldItem.Collider.enabled = true;
+
+        heldItem.Rigidbody.interpolation = RigidbodyInterpolation.Interpolate;
 
         heldItem.Rigidbody.linearDamping = 8f;
         heldItem.Rigidbody.angularDamping = 8f;
@@ -139,28 +147,26 @@ public class PlayerInteraction : MonoBehaviour
         itemToDrop.Rigidbody.linearDamping = 0f;
         itemToDrop.Rigidbody.angularDamping = 0.05f;
     }
-  
-    private void Swap(InteractableItem newItem)
+
+    private void Throw()
     {
-        Vector3 newItemPosition = newItem.transform.position;
-        Quaternion newItemRotation = newItem.transform.rotation;
+        InteractableItem itemToThrow = heldItem;
+        heldItem = null;
 
-        Vector3 newItemVelocity = newItem.Rigidbody.linearVelocity;
-        Vector3 newItemAngularVelocity = newItem.Rigidbody.angularVelocity;
+        itemToThrow.transform.SetParent(null);
 
-        InteractableItem oldItem = heldItem;
+        itemToThrow.Collider.enabled = true;
+        itemToThrow.Rigidbody.isKinematic = false;
+        itemToThrow.Rigidbody.useGravity = true;
 
-        oldItem.transform.SetParent(null);
-        oldItem.transform.position = newItemPosition;
-        oldItem.transform.rotation = newItemRotation;
+        itemToThrow.Rigidbody.linearDamping = 0f;
+        itemToThrow.Rigidbody.angularDamping = 0.05f;
 
-        oldItem.Collider.enabled = true;
-        oldItem.Rigidbody.isKinematic = false;
-        oldItem.Rigidbody.useGravity = true;
+        Vector3 playerVelocity =
+            characterController.velocity;
 
-        oldItem.Rigidbody.linearVelocity = newItemVelocity;
-        oldItem.Rigidbody.angularVelocity = newItemAngularVelocity;
-
-        PickUp(newItem);
+        itemToThrow.Rigidbody.linearVelocity =
+            playerCamera.transform.forward * throwForce +
+            playerVelocity;
     }
 }

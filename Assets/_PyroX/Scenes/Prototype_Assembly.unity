@@ -973,9 +973,11 @@ MonoBehaviour:
   playerCamera: {fileID: 330585545}
   interactionDistance: 3
   holdPoint: {fileID: 1448907845}
-  holdForce: 25
+  holdForce: 30
   holdDamping: 8
   rotationForce: 12
+  throwForce: 10
+  characterController: {fileID: 1528878468}
 --- !u!1 &1537844019
 GameObject:
   m_ObjectHideFlags: 0
