@@ -448,7 +448,7 @@ GameObject:
   - component: {fileID: 1195517448}
   - component: {fileID: 1195517453}
   m_Layer: 0
-  m_Name: TestItem
+  m_Name: HeavyTestItem
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -462,7 +462,7 @@ Rigidbody:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1195517447}
   serializedVersion: 5
-  m_Mass: 1
+  m_Mass: 5
   m_LinearDamping: 0
   m_AngularDamping: 0.05
   m_CenterOfMass: {x: 0, y: 0, z: 0}
@@ -1360,7 +1360,7 @@ GameObject:
   - component: {fileID: 2100847016}
   - component: {fileID: 2100847015}
   m_Layer: 0
-  m_Name: TestItem2
+  m_Name: LongTestItem
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -1493,7 +1493,7 @@ Transform:
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 2, y: 0.5, z: 3}
-  m_LocalScale: {x: 0.7, y: 0.7, z: 0.7}
+  m_LocalScale: {x: 0.2, y: 0.2, z: 1.2}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 0}
@@ -1508,6 +1508,6 @@ SceneRoots:
   - {fileID: 1568884708}
   - {fileID: 1528878469}
   - {fileID: 1195517452}
-  - {fileID: 1537844025}
   - {fileID: 2100847020}
+  - {fileID: 1537844025}
   - {fileID: 1933526281}
