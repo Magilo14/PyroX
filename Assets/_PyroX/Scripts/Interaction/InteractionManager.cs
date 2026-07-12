@@ -9,5 +9,16 @@ public class InteractionManager : MonoBehaviour
     public void SetCurrentInteractable(Interactable interactable)
     {
         CurrentInteractable = interactable;
+
+        if (CurrentInteractable == null)
+        {
+            interactionUI.Hide();
+            return;
+        }
+
+        interactionUI.Show(
+            "[E] Pick up",
+            CurrentInteractable.InteractionPoint
+        );
     }
 }

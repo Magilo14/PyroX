@@ -1,20 +1,17 @@
 using TMPro;
 using UnityEngine;
-using UnityEngine.Localization;
-using UnityEngine.Localization.Settings;
 
 public class InteractionUI : MonoBehaviour
 {
-    [SerializeField] private TMP_Text promptIcon;
-    [SerializeField] private TMP_Text actionText;
-    [SerializeField] private Camera playerCamera;
     [SerializeField] private RectTransform promptRoot;
+    [SerializeField] private TMP_Text promptText;
+    [SerializeField] private Camera playerCamera;
 
     private Transform target;
 
     private void Awake()
     {
-        promptRoot.gameObject.SetActive(true);
+        Hide();
     }
 
     private void Update()
@@ -22,43 +19,38 @@ public class InteractionUI : MonoBehaviour
         if (target == null)
             return;
 
+        Vector3 viewportPoint = playerCamera.WorldToViewportPoint(target.position);
+
+        // Se estiver atrás da câmara, esconde o prompt
+        if (viewportPoint.z <= 0f)
+        {
+            promptRoot.gameObject.SetActive(false);
+            return;
+        }
+
+        // Se estiver à frente, garante que o prompt está visível
+        if (!promptRoot.gameObject.activeSelf)
+            promptRoot.gameObject.SetActive(true);
+
         Vector3 screenPosition =
             playerCamera.WorldToScreenPoint(target.position);
+
+        screenPosition.y += 28f;
 
         promptRoot.position = screenPosition;
     }
 
-    public async void Show(string icon, string tableName, string key)
+    public void Show(string text, Transform interactionPoint)
     {
-        promptIcon.text = icon;
-
-        var localizedString = new LocalizedString(tableName, key);
-
-        actionText.text = await localizedString.GetLocalizedStringAsync().Task;
+        promptText.text = text;
+        target = interactionPoint;
 
         promptRoot.gameObject.SetActive(true);
     }
 
-    public void SetTarget(Transform newTarget)
-    {
-        target = newTarget;
-
-        if (target == null)
-        {
-            Hide();
-        }
-        else
-        {
-            Show(
-                "[E]",
-                LocalizationKeys.Tables.Interaction,
-                LocalizationKeys.Interaction.PickUp
-            );
-        }
-    }
-
     public void Hide()
     {
+        target = null;
         promptRoot.gameObject.SetActive(false);
     }
 }
