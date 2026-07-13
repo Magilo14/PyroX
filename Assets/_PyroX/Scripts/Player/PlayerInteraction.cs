@@ -1,4 +1,4 @@
-using UnityEngine;
+ï»¿using UnityEngine;
 using UnityEngine.InputSystem;
 
 public class PlayerInteraction : MonoBehaviour
@@ -37,7 +37,7 @@ public class PlayerInteraction : MonoBehaviour
 
         if (heldItemController.HeldItem == null)
         {
-            // Mãos vazias: E ou clique esquerdo pega no objeto
+            // Mï¿½os vazias: E ou clique esquerdo pega no objeto
             if ((ePressed || leftClickPressed) && currentTarget != null)
             {
                 PickUp(currentTarget);
@@ -45,12 +45,12 @@ public class PlayerInteraction : MonoBehaviour
         }
         else
         {
-            // Com objeto na mão: E larga
+            // Com objeto na mï¿½o: E larga
             if (ePressed)
             {
                 Drop();
             }
-            // Com objeto na mão: clique esquerdo atira
+            // Com objeto na mï¿½o: clique esquerdo atira
             else if (leftClickPressed)
             {
                 Throw();
@@ -67,7 +67,12 @@ public class PlayerInteraction : MonoBehaviour
 
         if (Physics.Raycast(ray, out RaycastHit hit, interactionDistance))
         {
-            currentTarget = hit.collider.GetComponent<Interactable>();
+            // GetComponentInParent (em vez de GetComponent) evita perder o
+            // alvo quando o raycast acerta num collider filho (ex.: colliders
+            // de malha de uma porta) que nÃ£o tem o script Interactable
+            // diretamente nele. Era isto que causava o "piscar" da caixa
+            // ao mexer ligeiramente o rato sobre o mesmo objeto.
+            currentTarget = hit.collider.GetComponentInParent<Interactable>();
         }
         else
         {
