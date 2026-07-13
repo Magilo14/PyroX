@@ -1,4 +1,3 @@
-using System.Collections.Generic;
 using UnityEngine;
 
 public class InteractionManager : MonoBehaviour
@@ -9,15 +8,6 @@ public class InteractionManager : MonoBehaviour
     // Mapeamento simples enum -> texto. Usa as constantes de
     // LocalizationKeys.Interaction como referência, para ser fácil de
     // trocar depois por um lookup real numa String Table.
-    private static readonly Dictionary<InteractionAction, string> ActionLabels =
-        new Dictionary<InteractionAction, string>
-        {
-            { InteractionAction.PickUp, "Pick up" },
-            { InteractionAction.Use,    "Use" },
-            { InteractionAction.Open,   "Open" },
-            { InteractionAction.Close,  "Close" },
-            { InteractionAction.Place,  "Place" },
-        };
 
     public Interactable CurrentInteractable { get; private set; }
 
@@ -63,10 +53,8 @@ public class InteractionManager : MonoBehaviour
 
     private string GetLabel(Interactable interactable)
     {
-        InteractionAction action = interactable.GetInteractionAction();
-
-        return ActionLabels.TryGetValue(action, out string label)
-            ? label
-            : action.ToString();
+        return LocalizationKeys.GetInteractionKey(
+            interactable.GetInteractionAction()
+        );
     }
 }

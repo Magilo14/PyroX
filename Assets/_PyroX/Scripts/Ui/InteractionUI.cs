@@ -1,6 +1,7 @@
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
+using UnityEngine.Localization;
 
 public class InteractionUI : MonoBehaviour
 {
@@ -27,6 +28,7 @@ public class InteractionUI : MonoBehaviour
     private bool isVisible;
     private string currentKey;
     private string currentAction;
+    private readonly LocalizedString localizedAction = new LocalizedString(LocalizationKeys.Tables.Interaction, "");
 
     private void Awake()
     {
@@ -161,8 +163,17 @@ public class InteractionUI : MonoBehaviour
             currentKey = key;
             currentAction = action;
 
-            if (keyText != null) keyText.text = key;
-            actionText.text = action;
+            if (keyText != null)
+                keyText.text = key;
+
+            localizedAction.StringChanged -= OnLocalizedStringChanged;
+
+            localizedAction.TableReference = LocalizationKeys.Tables.Interaction;
+            localizedAction.TableEntryReference = action;
+
+            localizedAction.StringChanged += OnLocalizedStringChanged;
+
+            actionText.text = localizedAction.GetLocalizedString();
 
             // Se Background tiver Content Size Fitter / Layout Group, o novo
             // tamanho só seria aplicado no fim do frame por defeito. Forçamos
@@ -172,6 +183,16 @@ public class InteractionUI : MonoBehaviour
         }
 
         SetVisible(true);
+    }
+
+    private void OnLocalizedStringChanged(string value)
+    {
+        actionText.text = value;
+    }
+
+    private void OnDestroy()
+    {
+        localizedAction.StringChanged -= OnLocalizedStringChanged;
     }
 
     public void Hide()
