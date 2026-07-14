@@ -60,6 +60,15 @@ public class PlayerInteraction : MonoBehaviour
 
     private void DetectInteractable()
     {
+        // Enquanto estiveres a segurar um objeto,
+        // não mostramos prompts de interação.
+        if (heldItemController.HeldItem != null)
+        {
+            currentTarget = null;
+            interactionManager.SetCurrentInteractable(null);
+            return;
+        }
+
         Ray ray = new Ray(
             playerCamera.transform.position,
             playerCamera.transform.forward
@@ -70,8 +79,7 @@ public class PlayerInteraction : MonoBehaviour
             // GetComponentInParent (em vez de GetComponent) evita perder o
             // alvo quando o raycast acerta num collider filho (ex.: colliders
             // de malha de uma porta) que não tem o script Interactable
-            // diretamente nele. Era isto que causava o "piscar" da caixa
-            // ao mexer ligeiramente o rato sobre o mesmo objeto.
+            // diretamente nele.
             currentTarget = hit.collider.GetComponentInParent<Interactable>();
         }
         else
