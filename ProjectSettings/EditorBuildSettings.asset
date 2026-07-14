@@ -9,4 +9,6 @@ EditorBuildSettings:
     path: Assets/_PyroX/Scenes/Prototype_Assembly.unity
     guid: 99c9720ab356a0642a771bea13969a05
   m_configObjects:
+    com.unity.addressableassets: {fileID: 11400000, guid: 323ad13904dfebd4b9d1b6e08a8f45e6, type: 2}
     com.unity.input.settings.actions: {fileID: -944628639613478452, guid: 052faaac586de48259a63d0c4782560b, type: 3}
+    com.unity.localization.settings: {fileID: 11400000, guid: 4ec6d543fee84f34d8c7bf4d5ea40bd9, type: 2}
