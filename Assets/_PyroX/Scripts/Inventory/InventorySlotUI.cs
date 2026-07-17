@@ -4,29 +4,37 @@ using UnityEngine.UI;
 
 public class InventorySlotUI : MonoBehaviour
 {
-    [SerializeField] private Image icon;
-    [SerializeField] private TMP_Text amountText;
-    [SerializeField] private Image selectionHighlight;
+    [SerializeField] private RectTransform contentTransform;
+    [SerializeField] private Image background;
+
+    [SerializeField] private Color normalColor = new Color32(226, 226, 142, 255);
+    [SerializeField] private Color selectedColor = Color.white;
+
+    [SerializeField] private float selectedOffsetY = 8f;
+    [SerializeField] private float animationSpeed = 12f;
+
+    private Vector2 targetPosition;
+    private Vector2 normalPosition;
 
     public void SetSelected(bool selected)
     {
-        selectionHighlight.enabled = selected;
+        background.color = selected? selectedColor : normalColor;
+
+        targetPosition = selected? normalPosition + Vector2.up * selectedOffsetY : normalPosition;
     }
 
-    public void SetSlot(InventorySlot slot)
+    private void Awake()
     {
-        if (slot == null || slot.IsEmpty)
-        {
-            icon.enabled = false;
-            amountText.text = string.Empty;
-            return;
-        }
+        normalPosition = contentTransform.anchoredPosition;
+        targetPosition = normalPosition;
+    }
 
-        icon.enabled = true;
-        icon.sprite = slot.Item.Icon;
-
-        amountText.text = slot.Amount > 1
-            ? slot.Amount.ToString()
-            : string.Empty;
+    private void Update()
+    {
+        contentTransform.anchoredPosition = Vector2.Lerp(
+            contentTransform.anchoredPosition,
+            targetPosition,
+            animationSpeed * Time.deltaTime
+        );
     }
 }

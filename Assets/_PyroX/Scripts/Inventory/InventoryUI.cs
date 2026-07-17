@@ -2,15 +2,17 @@ using UnityEngine;
 
 public class InventoryUI : MonoBehaviour
 {
-    // Start is called once before the first execution of Update after the MonoBehaviour is created
-    void Start()
-    {
-        
-    }
+    [SerializeField] private InventoryManager inventoryManager;
+    [SerializeField] private InventorySlotUI[] slots;
 
-    // Update is called once per frame
-    void Update()
+    private void Update()
     {
-        
+        if (inventoryManager == null)
+            return;
+
+        for (int i = 0; i < slots.Length; i++)
+        {
+            slots[i].SetSelected(i == inventoryManager.SelectedSlot);
+        }
     }
 }
